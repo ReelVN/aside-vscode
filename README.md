@@ -2,6 +2,8 @@
 
 Write Aside with compiler diagnostics, completion, hover documentation, signature help and definition navigation. Reel's built-in definitions are generated from Rust declarations and open as read-only Aside documents.
 
+Version 1.0.2 includes the Reel 0.5.0 language server for Windows x64. Use `dict` for dictionaries in type annotations.
+
 Install the VSIX with **Extensions: Install from VSIX**, then open an `.aside` file. The extension uses `reel-lsp` from PATH when installed; the Windows package also includes a server. Language queries run without starting a game. Use **Aside: New File** to create a scratch document. F12 opens a declaration, and Ctrl+Shift+Space shows the current call's named parameters.
 
 To use another server build, set `aside.server.path` to the full path of `reel-lsp` or the standalone `aside-lsp`. The standalone server accepts Aside source without Reel's default environment.
@@ -43,7 +45,7 @@ npm ci --ignore-scripts
 npm run check
 npm test
 node scripts/bundle-server.mjs /path/to/reel/target/release/reel-lsp.exe /path/to/reel
-npm run package -- --target win32-x64 --out aside-1.0.0-win32-x64.vsix
+npm run package -- --target win32-x64 --out aside-vscode.vsix
 ```
 
 Server binaries and bundled JavaScript are generated artifacts. The client delegates language analysis and API definitions to the Rust server.

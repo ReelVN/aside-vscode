@@ -41,7 +41,7 @@ function expectScope(line, value, scope) {
 
 test("incomplete declarations, ordinary variables and Unicode identifiers receive scopes", () => {
     for (const keyword of ["fn", "class", "enum"]) expectScope(keyword, keyword, "storage.type.aside");
-    for (const name of ["value", "角色", "cafe\u0301", "𐐀名", "class·name", "class角色", "if_name", "type", "Map"]) {
+    for (const name of ["value", "角色", "cafe\u0301", "𐐀名", "class·name", "class角色", "if_name", "type", "Map", "table"]) {
         expectScope(`let ${name} = other;`, name, "variable.other.readwrite.aside");
     }
     expectScope("fn 计算(café: int) { café }", "计算", "entity.name.function.aside");
@@ -56,7 +56,7 @@ test("all language keywords, built-in annotations and literal forms are highligh
     const groups = {
         "keyword.control.aside": "if else while for in loop match is await return break continue throw yield try catch finally",
         "storage.modifier.aside": "let mut async gen static pub use as",
-        "storage.type.aside": "fn class enum any bool int float string array table tuple closure Future generator Bytes TextBuffer ByteBuffer Set Range Iterator AsyncIterator thread weakref instance Binding",
+        "storage.type.aside": "fn class enum any bool int float string array dict tuple closure Future generator Bytes TextBuffer ByteBuffer Set Range Iterator AsyncIterator thread weakref instance Binding",
         "constant.language.aside": "true false null",
         "constant.numeric.aside": "0 42 1_000 0xff 0XFF 0b101 0B101 0o77 0O77 1.25 1e3 1.25e-3",
     };
