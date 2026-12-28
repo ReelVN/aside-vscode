@@ -2,7 +2,7 @@
 
 Write Aside with compiler diagnostics, completion, hover documentation, signature help and definition navigation. Reel's built-in definitions are generated from Rust declarations and open as read-only Aside documents.
 
-Version 1.0.2 includes the Reel 0.5.0 language server for Windows x64. Use `dict` for dictionaries in type annotations.
+Version 1.0.3 includes the Reel 0.5.2 language server for Windows x64. Use `dict` for dictionaries in type annotations.
 
 Install the VSIX with **Extensions: Install from VSIX**, then open an `.aside` file. The extension uses `reel-lsp` from PATH when installed; the Windows package also includes a server. Language queries run without starting a game. Use **Aside: New File** to create a scratch document. F12 opens a declaration, and Ctrl+Shift+Space shows the current call's named parameters.
 
@@ -20,11 +20,11 @@ my-game/
   build/
 ```
 
-**Aside: Run Project** saves open Aside files in the project and runs `reel dev` from its root in a VS Code task. It finds the nearest ancestor containing `src/main.aside` and starts that file's `main` function. Use this command while editing any UI or story module in the project. In a workspace with several folders, the command can ask which folder to run. Build outputs stay in the project's `build/` directory.
+**Aside: Run Project** saves open Aside files in the project and runs `reel build --pack` from its root. A successful build starts `reel run`. Unchanged assets are reused on subsequent builds. It finds the nearest ancestor containing `src/main.aside` and starts that file's `main` function. Use this command while editing any UI or story module in the project. In a workspace with several folders, the command can ask which folder to run. Build outputs stay in the project's `build/` directory.
 
 The language server shares Reel's project discovery and resolves `game::ui::title` to `src/ui/title.aside`. Copy reusable source into `src/` and import it with ordinary `use` declarations. Scratch documents and files outside projects still provide language queries; running uses the selected project's fixed entry.
 
-Run Project finds `reel` on PATH; `aside.reel.path` selects another executable. Resources default to the project's `resources/`; `aside.reel.assets` supplies an override relative to the workspace folder. The source and resources stay in the project; one tool installation serves multiple projects.
+Run Project finds `reel` on PATH; `aside.reel.path` selects another executable. Resources default to the project's `resources/`; `aside.reel.assets` selects a directory of runtime-ready overrides relative to the workspace folder. The player reads those files without conversion. The source and resources stay in the project; one tool installation serves multiple projects.
 
 Aside files use this extension as their default formatter and format when saved. Override `[aside].editor.formatOnSave` or `[aside].editor.defaultFormatter` in VS Code settings to choose another preference. Formatting uses the Rust compiler's lossless syntax tree, including for documents whose imports or names are unresolved.
 

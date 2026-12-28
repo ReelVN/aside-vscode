@@ -155,17 +155,30 @@ async function runProject(): Promise<void> {
             && source.isDirty && containsFile(root, source.uri.fsPath) && !(await source.save())) return;
     }
     const config = vscode.workspace.getConfiguration("aside", folder?.uri ?? vscode.Uri.file(root));
-    const args = ["dev"];
-    const configuredAssets = config.get<string>("reel.assets", "");
-    if (configuredAssets) args.push("--assets", path.resolve(folder?.uri.fsPath ?? root, configuredAssets));
-    const task = new vscode.Task(
-        { type: "aside", project: root },
+    const executable = config.get<string>("reel.path", "reel");
+    const project = root;
+    const task = (action: string, args: string[]) => new vscode.Task(
+        { type: "aside", project, action },
         folder ?? vscode.TaskScope.Global,
-        `Run ${path.basename(root)}`,
+        `${action} ${path.basename(project)}`,
         "Aside",
-        new vscode.ProcessExecution(config.get<string>("reel.path", "reel"), args, { cwd: root }),
+        new vscode.ProcessExecution(executable, args, { cwd: project }),
     );
-    await vscode.tasks.executeTask(task);
+
+    const build = await vscode.tasks.executeTask(task("Build", ["build", "--pack"]));
+    const success = await new Promise<boolean>(resolve => {
+        const listener = vscode.tasks.onDidEndTaskProcess(event => {
+            if (event.execution !== build) return;
+            listener.dispose();
+            resolve(event.exitCode === 0);
+        });
+    });
+    if (!success) return;
+
+    const args = ["run"];
+    const assets = config.get<string>("reel.assets", "");
+    if (assets) args.push("--assets", path.resolve(folder?.uri.fsPath ?? project, assets));
+    await vscode.tasks.executeTask(task("Run", args));
 }
 
 export async function deactivate(): Promise<void> {

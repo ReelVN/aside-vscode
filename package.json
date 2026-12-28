@@ -2,7 +2,7 @@
   "name": "aside",
   "displayName": "Aside",
   "description": "Aside language support with the Rust compiler and Reel's built-in API definitions.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "jhq223",
   "license": "MIT",
   "repository": { "type": "git", "url": "https://github.com/ReelVN/aside-vscode.git" },
@@ -39,7 +39,7 @@
         },
         "aside.server.args": { "type": "array", "items": { "type": "string" }, "default": [], "description": "Arguments passed directly to the language server process." },
         "aside.reel.path": { "type": "string", "default": "reel", "scope": "machine-overridable", "description": "Reel CLI executable used by Run Project." },
-        "aside.reel.assets": { "type": "string", "default": "", "description": "Resource directory override for Run Project, relative to the workspace folder. Empty uses the project's resources directory." }
+        "aside.reel.assets": { "type": "string", "default": "", "description": "Runtime-ready asset overrides for reel run, relative to the workspace folder. Empty uses the project's resources directory." }
       }
     },
     "configurationDefaults": {
