@@ -83,23 +83,23 @@ export async function executeTaskAndWait<TTask, TExecution>(
         resolveOutcome(success);
     };
 
-    processListener = tasks.onDidEndTaskProcess(event => {
-        if (execution === undefined) {
-            pendingProcessEnds.set(event.execution, event.exitCode);
-            return;
-        }
-        if (event.execution === execution) finish(event.exitCode === 0);
-    });
-
-    taskListener = tasks.onDidEndTask(event => {
-        if (execution === undefined) {
-            pendingTaskEnds.add(event.execution);
-            return;
-        }
-        if (event.execution === execution) finish(false);
-    });
-
     try {
+        processListener = tasks.onDidEndTaskProcess(event => {
+            if (execution === undefined) {
+                pendingProcessEnds.set(event.execution, event.exitCode);
+                return;
+            }
+            if (event.execution === execution) finish(event.exitCode === 0);
+        });
+
+        taskListener = tasks.onDidEndTask(event => {
+            if (execution === undefined) {
+                pendingTaskEnds.add(event.execution);
+                return;
+            }
+            if (event.execution === execution) finish(false);
+        });
+
         execution = await tasks.executeTask(task);
     } catch (error) {
         settled = true;

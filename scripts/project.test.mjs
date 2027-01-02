@@ -221,3 +221,11 @@ test("bundle-server script includes reel-render and reel-webp in ThirdPartyNotic
 function fakeEmitSoon(fn) {
     queueMicrotask(fn);
 }
+
+test("a failure to register the second listener releases the first", async () => {
+    const fake = createFakeTaskRunner(() => assert.fail("should not launch"));
+    fake.runner.onDidEndTask = () => { throw new Error("cannot listen"); };
+    await assert.rejects(() => executeTaskAndWait(fake.runner, "Build"), /cannot listen/);
+    assert.equal(fake.activeListeners, 0);
+    assert.equal(fake.disposedProcess, 1);
+});

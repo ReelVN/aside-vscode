@@ -25,9 +25,17 @@ let restart: Promise<void> = Promise.resolve();
 let serverAttempt = 0;
 let watchers: vscode.FileSystemWatcher[] = [];
 
-function disposeWatchers(): void {
-    for (const watcher of watchers) watcher.dispose();
-    watchers = [];
+async function stopServer(): Promise<void> {
+    const previous = client;
+    client = undefined;
+    clientState?.dispose();
+    clientState = undefined;
+    try {
+        await previous?.dispose();
+    } finally {
+        for (const watcher of watchers) watcher.dispose();
+        watchers = [];
+    }
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -150,13 +158,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
     async function startServer(): Promise<void> {
         serverAttempt++;
-        clientState?.dispose();
-        clientState = undefined;
-        if (client) {
-            await client.dispose();
-            client = undefined;
-        }
-        disposeWatchers();
+        await stopServer();
         activeServer = undefined;
         activeFeatures = undefined;
         lastError = undefined;
@@ -192,7 +194,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             args: config.get<string[]>("server.args", []),
             options: processOptions,
         };
-        watchers = WATCHED_FILE_GLOBS.map(glob => vscode.workspace.createFileSystemWatcher(glob));
+        for (const glob of WATCHED_FILE_GLOBS) {
+            watchers.push(vscode.workspace.createFileSystemWatcher(glob));
+        }
         const options: LanguageClientOptions = {
             documentSelector: [{ scheme: "file", language: "aside" }, { scheme: "untitled", language: "aside" }],
             outputChannel: output,
@@ -200,6 +204,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             synchronize: { fileEvents: watchers },
         };
         const next = new LanguageClient("aside", "Aside", server, options);
+        client = next;
         const capabilitiesFeature = new AsideCapabilitiesFeature(features => {
             activeFeatures = features;
             output.appendLine(`[aside] Server capabilities: ${formatServerFeatures(features)}`);
@@ -207,7 +212,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         });
         next.registerFeature(capabilitiesFeature);
 
-        client = next;
         clientState = next.onDidChangeState(({ newState }) => {
             if (newState === State.Starting) {
                 setStatus("starting");
@@ -227,21 +231,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
                 }
             }
         });
-        try {
-            await next.start();
-        } catch (error) {
-            clientState.dispose();
-            clientState = undefined;
-            await next.dispose();
-            client = undefined;
-            disposeWatchers();
-            const message = error instanceof Error ? error.message : String(error);
-            showServerError(`Failed to start ${resolution.server.label}: ${message}`, "error");
-        }
+        await next.start();
     }
 
     function queueRestart(): Promise<void> {
-        restart = restart.then(startServer).catch((error: unknown) => {
+        restart = restart.then(startServer).catch(async (error: unknown) => {
+            await stopServer().catch(disposeError => output.appendLine(String(disposeError)));
             const message = error instanceof Error ? error.message : String(error);
             showServerError(message, "error");
         });
@@ -339,9 +334,5 @@ async function runProject(): Promise<void> {
 export async function deactivate(): Promise<void> {
     await restart;
     serverAttempt++;
-    clientState?.dispose();
-    clientState = undefined;
-    await client?.dispose();
-    client = undefined;
-    disposeWatchers();
+    await stopServer();
 }
