@@ -41,6 +41,13 @@ async function isExecutableFile(candidate: string, platform: NodeJS.Platform): P
     }
 }
 
+async function configuredExecutable(resolved: string, platform: NodeJS.Platform): Promise<string | undefined> {
+    if (await isExecutableFile(resolved, platform)) return resolved;
+    const suffixed = executableName(resolved, platform);
+    if (suffixed !== resolved && await isExecutableFile(suffixed, platform)) return suffixed;
+    return undefined;
+}
+
 /** Search PATH directories in order for the first matching executable name. */
 export async function findExecutableOnPath(
     names: readonly string[],
@@ -55,7 +62,7 @@ export async function findExecutableOnPath(
     for (const rawName of names) {
         const fileName = executableName(rawName, platform);
         for (const directory of directories) {
-            const candidate = path.join(directory, fileName);
+            const candidate = path.resolve(directory, fileName);
             if (await isExecutableFile(candidate, platform)) {
                 return { command: candidate, name: rawName };
             }
@@ -75,8 +82,9 @@ export async function resolveServerCommand(options: ServerDiscoveryOptions): Pro
             const resolved = path.isAbsolute(configured)
                 ? configured
                 : path.resolve(options.workspaceRoot ?? process.cwd(), configured);
-            if (await isExecutableFile(resolved, platform)) {
-                return { ok: true, server: { command: resolved, label: path.basename(resolved), source: "configured" } };
+            const command = await configuredExecutable(resolved, platform);
+            if (command) {
+                return { ok: true, server: { command, label: path.basename(command), source: "configured" } };
             }
             return {
                 ok: false,
@@ -123,7 +131,8 @@ export async function resolveReelExecutable(
         const resolved = path.isAbsolute(target)
             ? target
             : path.resolve(workspaceRoot ?? process.cwd(), target);
-        if (await isExecutableFile(resolved, platform)) return { ok: true, command: resolved };
+        const command = await configuredExecutable(resolved, platform);
+        if (command) return { ok: true, command };
         return {
             ok: false,
             message: `Reel CLI executable not found at "${resolved}". Check aside.reel.path in Settings.`,

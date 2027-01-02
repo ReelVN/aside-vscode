@@ -26,7 +26,7 @@
   "Stage scene": { "prefix": "stage", "body": ["stage.replace(stack(width: ${1:960}, height: ${2:540}, background: \"${3:#152339}\") {", "    $0", "});"], "description": "Replace the stage with a stack container." },
   "Stage transition": { "prefix": "transition", "body": ["stage.transition(target: ${1:scene}, duration: ${2:0.5}, easing: \"${3:linear}\", change: || {", "    $0", "});"], "description": "Animate a stage change with a transition." },
   "Reactive view": { "prefix": "view", "body": ["view(|| ${1:column}(gap: ${2:16}) {", "    $0", "})"], "description": "Insert a reactive view container." },
-  "Generator function": { "prefix": "genfn", "body": ["gen fn ${1:name}(${2:items}) {", "    yield ${0:item};", "}"], "description": "Declare a generator function." },
+  "Generator function": { "prefix": "genfn", "body": ["gen fn ${1:name}(${2:items}) {", "    for item in $2 {", "        yield ${0:item};", "    }", "}"], "description": "Declare a generator function." },
   "Try catch": { "prefix": "try", "body": ["try {", "    $1", "} catch ${2:err} {", "    $0", "}"], "description": "Handle exceptions with try and catch." },
   "If else": { "prefix": "ifelse", "body": ["if ${1:condition} {", "    $2", "} else {", "    $0", "}"], "description": "Branch with if and else." },
   "Use import": { "prefix": "use", "body": "use ${1:game::module}::${0:item};", "description": "Import an item from another module." },

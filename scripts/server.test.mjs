@@ -160,3 +160,17 @@ test("AsideCapabilitiesFeature advertises rename, folding, workspace symbols, do
     feature.clear();
     assert.equal(formatServerFeatures(feature.serverFeatures), "core language queries");
 });
+
+test("Windows configured paths can omit the .exe suffix without falling back to PATH", async t => {
+    const root = await fixture(t);
+    const server = await createExecutable(path.join(root, "my bin", "reel-lsp.exe"));
+    const cli = await createExecutable(path.join(root, "my bin", "reel.exe"));
+    const resolution = await resolveServerCommand({
+        configured: "my bin/reel-lsp", workspaceRoot: root, bundled: "", pathEnv: "", platform: "win32",
+    });
+    assert.equal(resolution.ok, true);
+    assert.equal(resolution.server.command, server);
+    assert.equal(resolution.server.source, "configured");
+    assert.deepEqual(await resolveReelExecutable(cli.slice(0, -4), root, "", "win32"), { ok: true, command: cli });
+    assert.equal((await resolveReelExecutable("my bin/reel", root, "", "linux")).ok, false);
+});

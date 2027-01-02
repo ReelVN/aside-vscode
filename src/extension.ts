@@ -22,6 +22,7 @@ type StatusKind = "starting" | "running" | "limited" | "missing" | "error";
 let client: LanguageClient | undefined;
 let clientState: vscode.Disposable | undefined;
 let restart: Promise<void> = Promise.resolve();
+let serverAttempt = 0;
 let watcher: vscode.FileSystemWatcher | undefined;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -79,10 +80,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         updateStatusVisibility();
     }
 
-    async function showServerError(message: string, kind: "missing" | "error"): Promise<void> {
+    function showServerError(message: string, kind: "missing" | "error"): void {
         lastError = message;
         setStatus(kind, message);
         output.appendLine(`[aside] ${message}`);
+        // A notification can remain open indefinitely. Keep it outside the
+        // restart queue so configuration changes and deactivation can finish.
+        void offerRecovery(message, serverAttempt).catch(error => console.error(error));
+    }
+
+    async function offerRecovery(message: string, attempt: number): Promise<void> {
         const configureLabel = "Configure Server Path";
         const outputLabel = "Show Output";
         const retryLabel = "Retry";
@@ -92,6 +99,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             outputLabel,
             retryLabel,
         );
+        if (attempt !== serverAttempt) return;
         if (choice === configureLabel) {
             await vscode.commands.executeCommand("workbench.action.openSettings", "aside.server.path");
         } else if (choice === outputLabel) {
@@ -136,6 +144,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     );
 
     async function startServer(): Promise<void> {
+        serverAttempt++;
         clientState?.dispose();
         clientState = undefined;
         if (client) {
@@ -163,7 +172,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             workspaceRoot,
         });
         if (!resolution.ok) {
-            await showServerError(resolution.message, "missing");
+            showServerError(resolution.message, "missing");
             return;
         }
 
@@ -224,14 +233,14 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             watcher.dispose();
             watcher = undefined;
             const message = error instanceof Error ? error.message : String(error);
-            await showServerError(`Failed to start ${resolution.server.label}: ${message}`, "error");
+            showServerError(`Failed to start ${resolution.server.label}: ${message}`, "error");
         }
     }
 
     function queueRestart(): Promise<void> {
-        restart = restart.then(startServer).catch(async (error: unknown) => {
+        restart = restart.then(startServer).catch((error: unknown) => {
             const message = error instanceof Error ? error.message : String(error);
-            await showServerError(message, "error");
+            showServerError(message, "error");
         });
         return restart;
     }
@@ -333,6 +342,7 @@ async function runProject(): Promise<void> {
 
 export async function deactivate(): Promise<void> {
     await restart;
+    serverAttempt++;
     clientState?.dispose();
     clientState = undefined;
     await client?.dispose();
