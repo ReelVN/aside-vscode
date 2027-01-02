@@ -17,15 +17,15 @@
     { "match": "(\\?\\.|\\.)(\\s*)([_\\p{XID_Start}][_\\p{XID_Continue}]*)", "captures": { "1": { "name": "keyword.operator.access.aside" }, "3": { "name": "variable.other.property.aside" } } },
     { "include": "#rich-call" },
     { "name": "entity.name.function.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*(?=\\s*\\??\\()" },
-    { "name": "variable.parameter.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*(?=\\s*:(?!:))" },
+    { "name": "variable.parameter.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*(?=\\s*(?:\\?\\s*)?:(?!:))" },
     { "name": "variable.other.readwrite.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*" },
-    { "name": "keyword.operator.aside", "match": "\\?\\?|\\?\\.|\\?(?=[\\[(])|=>|->|::|\\.\\.\\.|\\.\\.=?|[+*/%=<>!&|^~-]+" },
+    { "name": "keyword.operator.aside", "match": "\\?\\?|\\?\\.|\\?(?=[\\[(]|\\s*:(?!:))|=>|->|::|\\.\\.\\.|\\.\\.=?|[+*/%=<>!&|^~-]+" },
     { "name": "punctuation.section.aside", "match": "[{}\\[\\]()]" },
     { "name": "punctuation.separator.aside", "match": "[,;:.]" }
   ],
   "repository": {
     "comments": { "patterns": [
-      { "name": "comment.line.documentation.aside", "begin": "///", "end": "$" },
+      { "name": "comment.line.documentation.aside", "begin": "///(?!/)", "end": "$" },
       { "name": "comment.line.double-slash.aside", "begin": "//", "end": "$" },
       { "include": "#block-comment" }
     ] },
@@ -66,7 +66,7 @@
       "patterns": [{ "include": "#nested-parens" }, { "include": "#rich-strings" }, { "include": "$self" }]
     },
     "rich-markup": { "patterns": [
-      { "name": "constant.character.escape.aside", "match": "\\[\\[|\\]\\]" },
+      { "name": "constant.character.escape.aside", "match": "\\[\\[" },
       {
         "name": "meta.tag.rich.aside",
         "match": "(\\[/?)(next|pause|speed|b|i|u|s|em|size|font|line_height|weight|color|link|ruby)(?:(=)([^\\]]+))?(\\])",

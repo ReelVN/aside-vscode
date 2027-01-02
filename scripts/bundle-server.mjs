@@ -10,7 +10,7 @@ if (!(await stat(source)).isFile()) throw new Error("The server path must be a f
 await mkdir("server", { recursive: true });
 await copyFile(source, join("server", basename(source)));
 const notices = [];
-for (const name of ["aside-syntax", "reel-ui", "reel-text", "reel-audio"]) {
+for (const name of ["aside-syntax", "reel-ui", "reel-text", "reel-audio", "reel-render", "reel-webp"]) {
     const directory = join(repository, "crates", name);
     notices.push(name, "=".repeat(60));
     for (const file of (await readdir(directory)).filter(file => /^(LICENSE|NOTICE|PROVENANCE)(\.|-|$)/i.test(file))) {

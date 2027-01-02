@@ -1,10 +1,10 @@
 # Aside for VS Code
 
-Write Aside with compiler diagnostics, completion, hover documentation, signature help and definition navigation. Reel's built-in definitions are generated from Rust declarations and open as read-only Aside documents.
+Write Aside with compiler diagnostics, completion, hover documentation, signature help, definition and reference navigation, rename, folding, document and workspace symbols, document links, and quick fixes. Reel's built-in definitions are generated from Rust declarations and open as read-only Aside documents.
 
-Version 1.0.3 includes the Reel 0.5.2 language server for Windows x64. Use `dict` for dictionaries in type annotations.
+Version 1.0.3 includes the Reel 0.5.3 language server for Windows x64. Use `dict` for dictionaries in type annotations.
 
-Install the VSIX with **Extensions: Install from VSIX**, then open an `.aside` file. The extension uses `reel-lsp` or `aside-lsp` from PATH when installed; the Windows package also includes a server. Language queries run without starting a game. Use **Aside: New File** to create a scratch document, **Aside: Show Output** to inspect server logs, or click the **Aside** status bar item to restart the server or configure `aside.server.path`. F12 opens a declaration, and Ctrl+Shift+Space shows the current call's named parameters.
+Install the VSIX with **Extensions: Install from VSIX**, then open an `.aside` file. The extension uses `reel-lsp` or `aside-lsp` from PATH when installed; the Windows package also includes a server. Language queries run without starting a game, and changes under `resources/` automatically refresh missing-resource diagnostics on open documents. Use **Aside: New File** to create a scratch document, **Aside: Show Output** to inspect server logs, or click the **Aside** status bar item to restart the server or configure `aside.server.path`. Press `F12` to jump to a declaration, `Shift+F12` to find references, `F2` to rename a symbol across a project, `Ctrl+Shift+O` / `Ctrl+T` to navigate document and workspace symbols, `Ctrl+Click` to follow module imports and resource path links, `Ctrl+.` for quick fixes, and `Ctrl+Shift+Space` for signature help.
 
 To use another server build, set `aside.server.path` to the full path of `reel-lsp` or the standalone `aside-lsp`. The standalone server accepts Aside source without Reel's default environment. Set `aside.trace.server` to `messages` or `verbose` to trace LSP traffic.
 

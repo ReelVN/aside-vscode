@@ -74,6 +74,10 @@ test("members, optional calls, named arguments and every operator keep useful ro
     expectScope("player?.show?()", "show", "entity.name.function.member.aside");
     expectScope("callback?()", "callback", "entity.name.function.aside");
     expectScope("text(value: score)", "value", "variable.parameter.aside");
+    expectScope("type Choice = { key: string, subtitle?: string };", "subtitle", "variable.parameter.aside");
+    expectScope("type Choice = { key: string, subtitle?: string };", "?", "keyword.operator.aside");
+    expectScope("type Choice = { badge ?: int };", "badge", "variable.parameter.aside");
+    expectScope("type Choice = { badge ?: int };", "?", "keyword.operator.aside");
     for (const operator of ["...", "..", "..=", "::", "->", "=>", "+", "-", "*", "/", "%", "!", "~", "&", "|", "^", "&&", "||", "??", "?.", "=", "==", "!=", "<", "<=", ">", ">=", "<<", ">>", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>="]) {
         expectScope(operator, operator, "keyword.operator.aside");
     }
@@ -95,6 +99,9 @@ test("strings and nested comments isolate names and recover to code", () => {
     assert.ok(multiline[2].some(token => token.text === "visible" && token.scopes.includes("variable.other.readwrite.aside")));
     expectScope(String.raw`"a\n\u{4E2D}\"b"`, String.raw`\n`, "constant.character.escape.aside");
     expectScope(String.raw`"a\q"`, String.raw`\q`, "invalid.illegal.escape.aside");
+    expectScope("/// doc comment", "/// doc comment", "comment.line.documentation.aside");
+    expectScope("//// divider comment", "//// divider comment", "comment.line.double-slash.aside");
+    assert.ok(tokens("//// divider comment")[0].every(token => !token.scopes.includes("comment.line.documentation.aside")));
     assert.ok(!tokens(String.raw`r"a\n"`)[0].some(token => token.scopes.includes("constant.character.escape.aside")));
 });
 
@@ -155,6 +162,14 @@ test("rich-text markup tags highlight inside rich() calls without affecting ordi
     expectScope(line, "pause", "entity.name.tag.aside");
     expectScope(line, "0.5", "string.unquoted.attribute-value.aside");
     expectScope(line, "[[", "constant.character.escape.aside");
+    const closingBrackets = tokens(line)[0].filter(token => token.text.includes("]]"));
+    assert.ok(closingBrackets.length > 0);
+    assert.ok(closingBrackets.every(token => !token.scopes.includes("constant.character.escape.aside")));
+
+    const escapedOpen = tokens('rich("[[b] [b]bold[/b]")')[0];
+    const firstBIndex = 'rich("[[b] [b]bold[/b]")'.indexOf("[[b]") + 2;
+    const firstBToken = escapedOpen.find(token => token.startIndex <= firstBIndex && firstBIndex < token.endIndex);
+    assert.ok(!firstBToken?.scopes.includes("entity.name.tag.aside"));
 
     const interpolated = 'rich(f"[ruby=ほしぞら]{sky}[/ruby]")';
     expectScope(interpolated, "ruby", "entity.name.tag.aside");
@@ -180,6 +195,7 @@ test("language configuration provides region folding, block comment pairs and do
         assert.ok(opens.includes(open), `Missing autoClosingPair for ${open}`);
     }
     assert.ok(config.onEnterRules.some(rule => new RegExp(rule.beforeText).test("/// doc comment")));
+    assert.ok(!config.onEnterRules.some(rule => new RegExp(rule.beforeText).test("//// divider comment")));
     assert.ok(config.onEnterRules.some(rule => new RegExp(rule.beforeText).test("/**")));
 });
 
