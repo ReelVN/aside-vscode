@@ -27,6 +27,7 @@
     "snippets": [{ "language": "aside", "path": "./snippets/aside.json" }],
     "commands": [
       { "command": "aside.restartServer", "title": "Aside: Restart Language Server" },
+      { "command": "aside.showOutput", "title": "Aside: Show Output" },
       { "command": "aside.newFile", "title": "Aside: New File" },
       { "command": "aside.runProject", "title": "Aside: Run Project" }
     ],
@@ -35,9 +36,16 @@
       "properties": {
         "aside.server.path": {
           "type": "string", "default": "", "scope": "machine-overridable",
-          "description": "Language server executable. Empty uses reel-lsp from PATH, then the bundled server. Use aside-lsp for standalone Aside."
+          "description": "Language server executable. Empty uses reel-lsp or aside-lsp from PATH, then the bundled server."
         },
         "aside.server.args": { "type": "array", "items": { "type": "string" }, "default": [], "description": "Arguments passed directly to the language server process." },
+        "aside.trace.server": {
+          "type": "string",
+          "enum": ["off", "messages", "verbose"],
+          "default": "off",
+          "scope": "window",
+          "description": "Traces the communication between VS Code and the Aside language server."
+        },
         "aside.reel.path": { "type": "string", "default": "reel", "scope": "machine-overridable", "description": "Reel CLI executable used by Run Project." },
         "aside.reel.assets": { "type": "string", "default": "", "description": "Runtime-ready asset overrides for reel run, relative to the workspace folder. Empty uses the project's resources directory." }
       }
