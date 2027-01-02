@@ -4,6 +4,7 @@
   "scopeName": "source.aside",
   "patterns": [
     { "include": "#comments" }, { "include": "#strings" },
+    { "include": "#let-condition" },
     { "name": "keyword.control.aside", "match": "(?<![_\\p{XID_Continue}])(?:if|else|while|for|in|loop|match|is|await|return|break|continue|throw|yield|try|catch|finally)(?![_\\p{XID_Continue}])" },
     { "name": "storage.modifier.aside", "match": "(?<![_\\p{XID_Continue}])(?:let|mut|async|gen|static|pub|use|as)(?![_\\p{XID_Continue}])" },
     { "match": "(?<![_\\p{XID_Continue}])(fn)\\s+([_\\p{XID_Start}][_\\p{XID_Continue}]*)", "captures": { "1": { "name": "storage.type.aside" }, "2": { "name": "entity.name.function.aside" } } },
@@ -30,6 +31,41 @@
       { "include": "#block-comment" }
     ] },
     "block-comment": { "name": "comment.block.aside", "begin": "/\\*", "end": "\\*/", "patterns": [{ "include": "#block-comment" }] },
+    "let-condition": {
+      "name": "meta.pattern.aside",
+      "begin": "(?<![_\\p{XID_Continue}])(while|if)(\\s+)(let)(?![_\\p{XID_Continue}])",
+      "beginCaptures": {
+        "1": { "name": "keyword.control.aside" },
+        "3": { "name": "storage.modifier.aside" }
+      },
+      "end": "(?==(?!=))|(?=;)|(?=(?<![_\\p{XID_Continue}])(?:fn|class|enum|pub|let|while|for|loop|return|break|continue|throw|yield|try|if)(?![_\\p{XID_Continue}]))",
+      "patterns": [{ "include": "#pattern" }]
+    },
+    "pattern": { "patterns": [
+      { "include": "#comments" },
+      { "include": "#strings" },
+      { "name": "keyword.control.aside", "match": "(?<![_\\p{XID_Continue}])is(?![_\\p{XID_Continue}])" },
+      { "name": "constant.language.aside", "match": "(?<![_\\p{XID_Continue}])(?:true|false|null)(?![_\\p{XID_Continue}])" },
+      { "name": "storage.type.aside", "match": "(?<![_\\p{XID_Continue}])(?:any|bool|int|float|string|bytes|array|dict|tuple|closure|future|generator|text_buffer|byte_buffer|set|range|iterator|thread|weakref|instance|binding)(?![_\\p{XID_Continue}])" },
+      { "name": "constant.numeric.aside", "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(?:\\.[0-9_]+)?(?:[eE][+-]?[0-9_]+)?)\\b" },
+      {
+        "match": "((?:[_\\p{XID_Start}][_\\p{XID_Continue}]*\\s*::\\s*)*)([_\\p{XID_Start}][_\\p{XID_Continue}]*)(\\s*)(\\.)(\\s*)([_\\p{XID_Start}][_\\p{XID_Continue}]*)",
+        "captures": {
+          "1": { "patterns": [
+            { "name": "keyword.operator.aside", "match": "::" },
+            { "name": "entity.name.namespace.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*" }
+          ] },
+          "2": { "name": "entity.name.type.aside" },
+          "4": { "name": "keyword.operator.access.aside" },
+          "6": { "name": "variable.other.enummember.aside" }
+        }
+      },
+      { "name": "variable.parameter.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*(?=\\s*(?:\\?\\s*)?:(?!:))" },
+      { "name": "variable.other.readwrite.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*" },
+      { "name": "keyword.operator.aside", "match": "::|\\.\\.\\.|\\.\\.=?|[|-]" },
+      { "name": "punctuation.section.aside", "match": "[{}\\[\\]()]" },
+      { "name": "punctuation.separator.aside", "match": "[,;:.]" }
+    ] },
     "escape": { "patterns": [
       { "name": "constant.character.escape.aside", "match": "\\\\(?:[\\\\\"nrt0]|u\\{[0-9a-fA-F]{1,6}\\})" },
       { "name": "invalid.illegal.escape.aside", "match": "\\\\." }
