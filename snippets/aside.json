@@ -9,6 +9,7 @@
   "If": { "prefix": "if", "body": ["if ${1:condition} {", "    $0", "}"], "description": "Run a block when its condition is true." },
   "For": { "prefix": "for", "body": ["for ${1:item} in ${2:items} {", "    $0", "}"], "description": "Iterate over values with a fresh binding per iteration." },
   "While": { "prefix": "while", "body": ["while ${1:condition} {", "    $0", "}"], "description": "Repeat a block while its condition is true." },
+  "While let": { "prefix": "whilelet", "body": ["while let ${1:pattern} = ${2:value} {", "    $0", "}"], "description": "Repeat a block while a value matches a pattern." },
   "Match": { "prefix": "match", "body": ["match ${1:value} {", "    ${2:pattern} => ${3:result},", "    _ => ${0:null},", "}"], "description": "Select a result with patterns and a fallback arm." },
   "Model": { "prefix": "model", "body": "let ${1:state} = model({${2:count}: ${3:0}});", "description": "Create observable state." },
   "Derive": { "prefix": "derive", "body": "let ${1:value} = derive(|| ${0:state.count});", "description": "Create a lazily tracked derived value." },

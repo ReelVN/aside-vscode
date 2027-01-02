@@ -26,6 +26,8 @@ The language server shares Reel's project discovery and resolves `game::ui::titl
 
 Run Project finds `reel` on PATH; `aside.reel.path` selects another executable. Resources default to the project's `resources/`; `aside.reel.assets` selects a directory of runtime-ready overrides relative to the workspace folder. The player reads those files without conversion. The source and resources stay in the project; one tool installation serves multiple projects.
 
+From the command line, run `reel check --fix` to apply safe automatic fixes for fixable diagnostics before re-checking (matching the quick fixes offered by `reel-lsp`), and run `reel api-schema --format json` to export the deterministic JSON schema of Reel's built-in APIs and properties.
+
 Aside files use this extension as their default formatter and format when saved. Override `[aside].editor.formatOnSave` or `[aside].editor.defaultFormatter` in VS Code settings to choose another preference. Formatting uses the Rust compiler's lossless syntax tree, including for documents whose imports or names are unresolved.
 
 Compiler semantic highlighting uses the active theme's colors. Aside enables automatic code suggestions alongside inline suggestions; declaration and control-flow snippets use ordinary tab stops.

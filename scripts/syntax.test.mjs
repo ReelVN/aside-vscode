@@ -212,7 +212,72 @@ test("snippets define unique prefixes and valid bodies for Aside 0.5 constructs"
         assert.ok(body.trim().length > 0, `${name} body must not be empty`);
         assert.equal(typeof entry.description, "string", `${name} must have a description`);
     }
-    for (const expected of ["fn", "main", "chapter", "story", "character", "narrator", "choose", "rich", "stage", "transition", "view", "model", "derive", "match", "class", "subclass"]) {
+    for (const expected of ["fn", "main", "chapter", "story", "character", "narrator", "choose", "rich", "stage", "transition", "view", "model", "derive", "match", "while", "whilelet", "class", "subclass"]) {
         assert.ok(prefixes.has(expected), `Expected snippet prefix: ${expected}`);
     }
+
+    const rawSnippets = await readFile("snippets/aside.json", "utf8");
+    for (const legacy of ["horizontal-tb", "vertical-rl", "vertical-lr", "bottom-start", "bottom-end", "top-start", "top-end", "left-start", "left-end", "right-start", "right-end"]) {
+        assert.ok(!rawSnippets.includes(legacy), `Snippets should not use legacy kebab-case value: ${legacy}`);
+    }
+    assert.ok(!/\.stop\([^)]*\bfade\s*:/.test(rawSnippets), "Snippets should use fade_out: instead of fade: on audio.stop");
+});
+
+test("while let and if let highlight keywords, enum variants, and pattern bindings accurately", () => {
+    const enumLoop = "while let Step.Next { value } = next_step() {";
+    expectScope(enumLoop, "while", "keyword.control.aside");
+    expectScope(enumLoop, "let", "storage.modifier.aside");
+    expectScope(enumLoop, "Step", "entity.name.type.aside");
+    expectScope(enumLoop, "Next", "variable.other.enummember.aside");
+    expectScope(enumLoop, "value", "variable.other.readwrite.aside");
+    expectScope(enumLoop, "=", "keyword.operator.aside");
+    expectScope(enumLoop, "next_step", "entity.name.function.aside");
+
+    const qualifiedLoop = "while let game::Step.Next { value: item, .. } = iter.next() {";
+    expectScope(qualifiedLoop, "game", "entity.name.namespace.aside");
+    expectScope(qualifiedLoop, "Step", "entity.name.type.aside");
+    expectScope(qualifiedLoop, "Next", "variable.other.enummember.aside");
+    expectScope(qualifiedLoop, "value", "variable.parameter.aside");
+    expectScope(qualifiedLoop, "item", "variable.other.readwrite.aside");
+    expectScope(qualifiedLoop, "..", "keyword.operator.aside");
+    expectScope(qualifiedLoop, "next", "entity.name.function.member.aside");
+
+    const unitOrLoop = "while let Step.Stop | Step.Done = poll() {";
+    expectScope(unitOrLoop, "Step", "entity.name.type.aside");
+    expectScope(unitOrLoop, "Stop", "variable.other.enummember.aside");
+    expectScope(unitOrLoop, "|", "keyword.operator.aside");
+    expectScope(unitOrLoop, "Done", "variable.other.enummember.aside");
+
+    const tupleLoop = "while let (a, b) = pairs[index] {";
+    expectScope(tupleLoop, "while", "keyword.control.aside");
+    expectScope(tupleLoop, "let", "storage.modifier.aside");
+    expectScope(tupleLoop, "a", "variable.other.readwrite.aside");
+    expectScope(tupleLoop, "b", "variable.other.readwrite.aside");
+
+    const arrayLoop = "while let [head, ...tail] = items {";
+    expectScope(arrayLoop, "head", "variable.other.readwrite.aside");
+    expectScope(arrayLoop, "...", "keyword.operator.aside");
+    expectScope(arrayLoop, "tail", "variable.other.readwrite.aside");
+
+    const stringPattern = 'while let "=" = next_token() {';
+    expectScope(stringPattern, '"="', "string.quoted.double.aside");
+    expectScope(stringPattern, "next_token", "entity.name.function.aside");
+
+    const multiline = tokens("while let Step.Next {\n    value,\n} = next_step() {");
+    assert.ok(multiline[0].some(token => token.text === "Next" && token.scopes.includes("variable.other.enummember.aside")));
+    assert.ok(multiline[1].some(token => token.text === "value" && token.scopes.includes("variable.other.readwrite.aside")));
+    assert.ok(multiline[2].some(token => token.text === "next_step" && token.scopes.includes("entity.name.function.aside")));
+
+    // Incomplete while let should recover on the next statement rather than trapping following code.
+    const incomplete = tokens("while let Step.Next { value }\nlet visible = obj.prop;");
+    assert.ok(incomplete[1].some(token => token.text === "let" && token.scopes.includes("storage.modifier.aside")));
+    assert.ok(incomplete[1].some(token => token.text === "prop" && token.scopes.includes("variable.other.property.aside")));
+});
+
+test("canonical host API calls and tuple properties tokenize cleanly", () => {
+    expectScope('text("hi", writing_mode: "vertical_rl");', "writing_mode", "variable.parameter.aside");
+    expectScope('popup(placement: "bottom_start", offset: 4);', "placement", "variable.parameter.aside");
+    expectScope("track.stop(fade_out: 0.5);", "fade_out", "variable.parameter.aside");
+    expectScope('image("ui/box.png", slice: (8, 8, 8, 8), corner_colors: ("#ffffff", "#ffffff", "#000000", "#000000"));', "slice", "variable.parameter.aside");
+    expectScope("stage.transition(change: || {}, target: scene, duration: 0.5, owner: panel);", "owner", "variable.parameter.aside");
 });
