@@ -10,10 +10,12 @@
     { "match": "(?<![_\\p{XID_Continue}])(class|enum|type)\\s+([_\\p{XID_Start}][_\\p{XID_Continue}]*)", "captures": { "1": { "name": "storage.type.aside" }, "2": { "name": "entity.name.type.aside" } } },
     { "name": "storage.type.aside", "match": "(?<![_\\p{XID_Continue}])(?:fn|class|enum)(?![_\\p{XID_Continue}])" },
     { "name": "constant.language.aside", "match": "(?<![_\\p{XID_Continue}])(?:true|false|null)(?![_\\p{XID_Continue}])" },
-    { "name": "storage.type.aside", "match": "(?<![_\\p{XID_Continue}])(?:any|bool|int|float|string|array|dict|tuple|closure|Future|generator|Bytes|TextBuffer|ByteBuffer|Set|Range|Iterator|AsyncIterator|thread|weakref|instance|Binding)(?![_\\p{XID_Continue}])" },
+    { "name": "variable.language.aside", "match": "(?<![_\\p{XID_Continue}])(?:self|super)(?![_\\p{XID_Continue}])" },
+    { "name": "storage.type.aside", "match": "(?<![_\\p{XID_Continue}])(?:any|bool|int|float|string|bytes|array|dict|tuple|closure|future|generator|text_buffer|byte_buffer|set|range|iterator|thread|weakref|instance|binding)(?![_\\p{XID_Continue}])" },
     { "name": "constant.numeric.aside", "match": "\\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(?:\\.[0-9_]+)?(?:[eE][+-]?[0-9_]+)?)\\b" },
     { "match": "(\\?\\.|\\.)(\\s*)([_\\p{XID_Start}][_\\p{XID_Continue}]*)(?=\\s*\\??\\()", "captures": { "1": { "name": "keyword.operator.access.aside" }, "3": { "name": "entity.name.function.member.aside" } } },
     { "match": "(\\?\\.|\\.)(\\s*)([_\\p{XID_Start}][_\\p{XID_Continue}]*)", "captures": { "1": { "name": "keyword.operator.access.aside" }, "3": { "name": "variable.other.property.aside" } } },
+    { "include": "#rich-call" },
     { "name": "entity.name.function.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*(?=\\s*\\??\\()" },
     { "name": "variable.parameter.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*(?=\\s*:(?!:))" },
     { "name": "variable.other.readwrite.aside", "match": "[_\\p{XID_Start}][_\\p{XID_Continue}]*" },
@@ -34,9 +36,57 @@
     ] },
     "interpolation": { "patterns": [
       { "name": "constant.character.escape.aside", "match": "\\{\\{|\\}\\}" },
-      { "name": "meta.interpolation.aside", "contentName": "meta.embedded.expression.aside", "begin": "\\{", "end": "\\}", "patterns": [{ "include": "#nested-braces" }, { "include": "$self" }] }
+      { "name": "invalid.illegal.interpolation.aside", "match": "\\}" },
+      {
+        "name": "meta.interpolation.aside",
+        "contentName": "meta.embedded.expression.aside",
+        "begin": "\\{",
+        "beginCaptures": { "0": { "name": "punctuation.section.interpolation.begin.aside" } },
+        "end": "\\}",
+        "endCaptures": { "0": { "name": "punctuation.section.interpolation.end.aside" } },
+        "patterns": [{ "include": "#nested-braces" }, { "include": "$self" }]
+      }
     ] },
     "nested-braces": { "begin": "\\{", "end": "\\}", "patterns": [{ "include": "#nested-braces" }, { "include": "$self" }] },
+    "nested-parens": {
+      "begin": "\\(",
+      "beginCaptures": { "0": { "name": "punctuation.section.aside" } },
+      "end": "\\)",
+      "endCaptures": { "0": { "name": "punctuation.section.aside" } },
+      "patterns": [{ "include": "#nested-parens" }, { "include": "$self" }]
+    },
+    "rich-call": {
+      "begin": "(?<![_\\p{XID_Continue}])(rich)(\\s*)(\\()",
+      "beginCaptures": {
+        "1": { "name": "entity.name.function.aside" },
+        "3": { "name": "punctuation.section.aside" }
+      },
+      "end": "\\)",
+      "endCaptures": { "0": { "name": "punctuation.section.aside" } },
+      "patterns": [{ "include": "#nested-parens" }, { "include": "#rich-strings" }, { "include": "$self" }]
+    },
+    "rich-markup": { "patterns": [
+      { "name": "constant.character.escape.aside", "match": "\\[\\[|\\]\\]" },
+      {
+        "name": "meta.tag.rich.aside",
+        "match": "(\\[/?)(next|pause|speed|b|i|u|s|em|size|font|line_height|weight|color|link|ruby)(?:(=)([^\\]]+))?(\\])",
+        "captures": {
+          "1": { "name": "punctuation.definition.tag.aside" },
+          "2": { "name": "entity.name.tag.aside" },
+          "3": { "name": "punctuation.separator.key-value.aside" },
+          "4": { "name": "string.unquoted.attribute-value.aside" },
+          "5": { "name": "punctuation.definition.tag.aside" }
+        }
+      }
+    ] },
+    "rich-strings": { "patterns": [
+      { "name": "string.quoted.triple.aside", "begin": "\\br\"\"\"", "end": "\"\"\"", "patterns": [{ "include": "#rich-markup" }] },
+      { "name": "string.quoted.triple.aside", "begin": "\\bf\"\"\"", "end": "\"\"\"", "patterns": [{ "include": "#escape" }, { "include": "#interpolation" }, { "include": "#rich-markup" }] },
+      { "name": "string.quoted.triple.aside", "begin": "\"\"\"", "end": "\"\"\"", "patterns": [{ "include": "#escape" }, { "include": "#rich-markup" }] },
+      { "name": "string.quoted.double.aside", "begin": "\\br\"", "end": "\"|$", "patterns": [{ "include": "#rich-markup" }] },
+      { "name": "string.quoted.double.aside", "begin": "\\bf\"", "end": "\"|$", "patterns": [{ "include": "#escape" }, { "include": "#interpolation" }, { "include": "#rich-markup" }] },
+      { "name": "string.quoted.double.aside", "begin": "\"", "end": "\"|$", "patterns": [{ "include": "#escape" }, { "include": "#rich-markup" }] }
+    ] },
     "strings": { "patterns": [
       { "name": "string.quoted.triple.aside", "begin": "\\br\"\"\"", "end": "\"\"\"" },
       { "name": "string.quoted.triple.aside", "begin": "\\bf\"\"\"", "end": "\"\"\"", "patterns": [{ "include": "#escape" }, { "include": "#interpolation" }] },

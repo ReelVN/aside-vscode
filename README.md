@@ -4,9 +4,9 @@ Write Aside with compiler diagnostics, completion, hover documentation, signatur
 
 Version 1.0.3 includes the Reel 0.5.2 language server for Windows x64. Use `dict` for dictionaries in type annotations.
 
-Install the VSIX with **Extensions: Install from VSIX**, then open an `.aside` file. The extension uses `reel-lsp` from PATH when installed; the Windows package also includes a server. Language queries run without starting a game. Use **Aside: New File** to create a scratch document. F12 opens a declaration, and Ctrl+Shift+Space shows the current call's named parameters.
+Install the VSIX with **Extensions: Install from VSIX**, then open an `.aside` file. The extension uses `reel-lsp` or `aside-lsp` from PATH when installed; the Windows package also includes a server. Language queries run without starting a game. Use **Aside: New File** to create a scratch document, **Aside: Show Output** to inspect server logs, or click the **Aside** status bar item to restart the server or configure `aside.server.path`. F12 opens a declaration, and Ctrl+Shift+Space shows the current call's named parameters.
 
-To use another server build, set `aside.server.path` to the full path of `reel-lsp` or the standalone `aside-lsp`. The standalone server accepts Aside source without Reel's default environment.
+To use another server build, set `aside.server.path` to the full path of `reel-lsp` or the standalone `aside-lsp`. The standalone server accepts Aside source without Reel's default environment. Set `aside.trace.server` to `messages` or `verbose` to trace LSP traffic.
 
 Download and extract the Reel tool package, then add its `bin` directory to PATH. It contains `reel`, `reel-lsp` and the export player `reel-game`. Authors can share this installation across projects; Rust and Cargo are only needed to build the tools from source. Restart VS Code after changing PATH.
 

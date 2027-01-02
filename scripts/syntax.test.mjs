@@ -56,8 +56,9 @@ test("all language keywords, built-in annotations and literal forms are highligh
     const groups = {
         "keyword.control.aside": "if else while for in loop match is await return break continue throw yield try catch finally",
         "storage.modifier.aside": "let mut async gen static pub use as",
-        "storage.type.aside": "fn class enum any bool int float string array dict tuple closure Future generator Bytes TextBuffer ByteBuffer Set Range Iterator AsyncIterator thread weakref instance Binding",
+        "storage.type.aside": "fn class enum any bool int float string bytes array dict tuple closure future generator text_buffer byte_buffer set range iterator thread weakref instance binding",
         "constant.language.aside": "true false null",
+        "variable.language.aside": "self super",
         "constant.numeric.aside": "0 42 1_000 0xff 0XFF 0b101 0B101 0o77 0O77 1.25 1e3 1.25e-3",
     };
     for (const [scope, values] of Object.entries(groups)) {
@@ -134,4 +135,68 @@ test("indentation recognizes blocks after URL and raw strings", async () => {
     }
     assert.ok(!increase.test(`let message = ${Array(256).fill('r"plain"').join(" + ")};`));
     for (const source of ["}", "    ]", "    )"]) assert.ok(decrease.test(source), source);
+});
+
+test("interpolation delimiters and lone closing braces are scoped accurately", () => {
+    const source = 'f"score: {score} }}"';
+    expectScope(source, "{", "punctuation.section.interpolation.begin.aside");
+    expectScope(source, "score}", "meta.interpolation.aside");
+    expectScope(source, "}}", "constant.character.escape.aside");
+
+    const invalid = 'f"oops } here"';
+    expectScope(invalid, "}", "invalid.illegal.interpolation.aside");
+});
+
+test("rich-text markup tags highlight inside rich() calls without affecting ordinary strings", () => {
+    const line = 'narrator(rich("[color=#ffd580][b]Hello[/b][/color][pause=0.5][[literal]]"));';
+    expectScope(line, "rich", "entity.name.function.aside");
+    expectScope(line, "color", "entity.name.tag.aside");
+    expectScope(line, "#ffd580", "string.unquoted.attribute-value.aside");
+    expectScope(line, "pause", "entity.name.tag.aside");
+    expectScope(line, "0.5", "string.unquoted.attribute-value.aside");
+    expectScope(line, "[[", "constant.character.escape.aside");
+
+    const interpolated = 'rich(f"[ruby=ほしぞら]{sky}[/ruby]")';
+    expectScope(interpolated, "ruby", "entity.name.tag.aside");
+    expectScope(interpolated, "ほしぞら", "string.unquoted.attribute-value.aside");
+    expectScope(interpolated, "sky", "variable.other.readwrite.aside");
+
+    // Ordinary strings should not tokenize [b] as a rich text tag.
+    const plain = tokens('let text = "[b]plain[/b]";')[0];
+    assert.ok(plain.every(token => !token.scopes.includes("entity.name.tag.aside")));
+});
+
+test("language configuration provides region folding, block comment pairs and doc enter rules", async () => {
+    const config = JSON.parse(await readFile("language-configuration.json", "utf8"));
+    const startMarker = new RegExp(config.folding.markers.start);
+    const endMarker = new RegExp(config.folding.markers.end);
+    assert.ok(startMarker.test("  // #region Dialogue"));
+    assert.ok(startMarker.test("// region Setup"));
+    assert.ok(endMarker.test("  // #endregion"));
+    assert.ok(endMarker.test("// endregion"));
+
+    const opens = config.autoClosingPairs.map(pair => pair.open);
+    for (const open of ["{", "[", "(", "\"", "\"\"\"", "/*"]) {
+        assert.ok(opens.includes(open), `Missing autoClosingPair for ${open}`);
+    }
+    assert.ok(config.onEnterRules.some(rule => new RegExp(rule.beforeText).test("/// doc comment")));
+    assert.ok(config.onEnterRules.some(rule => new RegExp(rule.beforeText).test("/**")));
+});
+
+test("snippets define unique prefixes and valid bodies for Aside 0.5 constructs", async () => {
+    const snippets = JSON.parse(await readFile("snippets/aside.json", "utf8"));
+    const prefixes = new Set();
+    for (const [name, entry] of Object.entries(snippets)) {
+        assert.equal(typeof entry.prefix, "string", `${name} must have a string prefix`);
+        assert.ok(entry.prefix.length > 0, `${name} prefix must not be empty`);
+        assert.ok(!prefixes.has(entry.prefix), `Duplicate snippet prefix: ${entry.prefix}`);
+        prefixes.add(entry.prefix);
+        const body = Array.isArray(entry.body) ? entry.body.join("\n") : entry.body;
+        assert.equal(typeof body, "string", `${name} must have a string or string[] body`);
+        assert.ok(body.trim().length > 0, `${name} body must not be empty`);
+        assert.equal(typeof entry.description, "string", `${name} must have a description`);
+    }
+    for (const expected of ["fn", "main", "chapter", "story", "character", "narrator", "choose", "rich", "stage", "transition", "view", "model", "derive", "match", "class", "subclass"]) {
+        assert.ok(prefixes.has(expected), `Expected snippet prefix: ${expected}`);
+    }
 });
